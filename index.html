@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Visualisations Films 2000-2020</title>
+</head>
+<body>
+
+<h1>Visualisation des films (2000-2020)</h1>
+
+<h2>Graphique Wikidata Query Service</h2>
+<iframe style="width: 80vw; height: 50vh; border: none;" src="https://query.wikidata.org/embed.html#SELECT%20%3Ffilm%20%3FfilmLabel%20(YEAR(%3Fyear)%20AS%20%3FyearNum)%20%3FgenreLabel%20%3FcountryLabel%20%3Fposter%20WHERE%20%7B%0A%20%20%3Ffilm%20wdt%3AP31%20wd%3AQ11424%3B%0A%20%20%20%20%20%20%20%20wdt%3AP577%20%3Fyear%3B%0A%20%20%20%20%20%20%20%20wdt%3AP495%20%3Fcountry%3B%0A%20%20%20%20%20%20%20%20wdt%3AP136%20%3Fgenre%3B%0A%20%20%20%20%20%20%20%20wdt%3AP18%20%3Fposter.%0A%20%20FILTER(YEAR(%3Fyear)%20%3E%3D%202000%20%26%26%20YEAR(%3Fyear)%20%3C%3D%202020)%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22%5BAUTO_LANGUAGE%5D%2Cen%22.%20%7D%0A%7D%0ALIMIT%2050%0A" referrerpolicy="origin" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+
+<h2>Graphique RAWGraphs</h2>
+<img src="diagramme.png" alt="Graphique RAWGraphs" style="width:100%; max-width:1000px;">
+
+</body>
+</html>
