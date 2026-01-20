@@ -1,18 +1,183 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Visualisations Films 2000-2020</title>
+    <meta charset="UTF-8">
+    <title>Visualisations Films 2000-2020</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3-cloud/1.2.5/d3.layout.cloud.min.js"></script>
+    <style>
+        #word-cloud svg {
+            width: 100%;
+            height: 100%;
+        }
+</style>
 </head>
-<body>
+<body class="bg-gray-50 text-gray-800">
 
-<h1>Visualisation des films (2000-2020)</h1>
+<div class="container mx-auto p-6 space-y-12">
 
-<h2>Graphique Wikidata Query Service</h2>
-<iframe style="width: 80vw; height: 50vh; border: none;" src="https://query.wikidata.org/embed.html#SELECT%20%3Ffilm%20%3FfilmLabel%20(YEAR(%3Fyear)%20AS%20%3FyearNum)%20%3FgenreLabel%20%3FcountryLabel%20%3Fposter%20WHERE%20%7B%0A%20%20%3Ffilm%20wdt%3AP31%20wd%3AQ11424%3B%0A%20%20%20%20%20%20%20%20wdt%3AP577%20%3Fyear%3B%0A%20%20%20%20%20%20%20%20wdt%3AP495%20%3Fcountry%3B%0A%20%20%20%20%20%20%20%20wdt%3AP136%20%3Fgenre%3B%0A%20%20%20%20%20%20%20%20wdt%3AP18%20%3Fposter.%0A%20%20FILTER(YEAR(%3Fyear)%20%3E%3D%202000%20%26%26%20YEAR(%3Fyear)%20%3C%3D%202020)%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22%5BAUTO_LANGUAGE%5D%2Cen%22.%20%7D%0A%7D%0ALIMIT%2050%0A" referrerpolicy="origin" sandbox="allow-scripts allow-same-origin allow-popups"></iframe>
+    <h1 class="text-4xl font-bold text-center mb-6">Visualisation des Jeux Vidéos</h1>
 
-<h2>Graphique RAWGraphs</h2>
-<img src="diagramme.png" alt="Graphique RAWGraphs" style="width:100%; max-width:1000px;">
+    <!-- Graphique Wikidata -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-2xl font-semibold mb-4 text-center">Graphique Wikidata Query Service</h2>
+        <iframe class="w-full h-96 rounded-lg border border-gray-200"
+                src="https://query.wikidata.org/embed.html#SELECT%20%3Fgame%20%3FgameLabel%20%3FgenreLabel%20%3FplatformLabel%20%3FreleaseYear%20%3Fcover%20%3Fcount%0AWHERE%20%7B%0A%20%20%3Fgame%20wdt%3AP31%20wd%3AQ7889%3B%20%20%20%20%20%20%20%20%20%20%20%23%20Instance%20de%20Jeu%20vid%C3%A9o%0A%20%20%20%20%20%20%20%20wdt%3AP136%20%3Fgenre%3B%20%20%20%20%20%20%20%20%20%20%20%20%23%20Genre%0A%20%20%20%20%20%20%20%20wdt%3AP400%20%3Fplatform%3B%20%20%20%20%20%20%20%20%20%23%20Plateforme%0A%20%20%20%20%20%20%20%20wdt%3AP577%20%3FreleaseDate%3B%20%20%20%20%20%20%23%20Date%20de%20sortie%0A%20%20%20%20%20%20%20%20wdt%3AP18%20%3Fcover.%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20Image%20de%20couverture%0A%0A%20%20BIND(YEAR(%3FreleaseDate)%20AS%20%3FreleaseYear)%0A%20%20BIND(1%20AS%20%3Fcount)%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%23%20Donn%C3%A9e%20quantitative%20pour%20RAWGraphs%0A%0A%20%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22fr%2Cen%22.%20%7D%0A%7D%0ALIMIT%2050%0A" 
+                referrerpolicy="origin" 
+                sandbox="allow-scripts allow-same-origin allow-popups">
+        </iframe>
+    </div>
+
+    <!-- Graphique RAWGraphs -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-2xl font-semibold mb-4 text-center">Graphique RAWGraphs</h2>
+        <img src="viz.svg" alt="Graphique RAWGraphs" class="mx-auto rounded-lg shadow-md max-w-full h-auto">
+    </div>
+
+    <!-- Nuage de mots -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-2xl font-semibold mb-4 text-center">Visualisation interactive de textes : Nuage de mots</h2>
+        <div id="word-cloud" class="w-full h-[500px] bg-white p-6 flex justify-center items-center"></div>
+    </div>
+
+    <!-- Visualisation interactive d'images -->
+    <div class="bg-white shadow-lg rounded-lg p-6">
+        <h2 class="text-2xl font-semibold mb-4 text-center">
+            Visualisation interactive d’images : jaquettes de jeux vidéo
+        </h2>
+
+        <div class="mb-4 text-center">
+            <label class="font-semibold">Filtrer par année :</label>
+            <input id="yearRange" type="range" min="2000" max="2020" value="2020" class="w-64">
+            <span id="yearValue">2020</span>
+        </div>
+
+        <div id="image-vis" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4"></div>
+    </div>
+
+</div>
+
+<script>
+
+    // ************** Visualisation interactive de textes **************
+
+    const text = `
+        Un jeu vidéo est un jeu électronique doté d'une interface utilisateur permettant une interaction humaine ludique en générant un retour visuel sur un dispositif vidéo. Le joueur de jeu vidéo dispose de périphériques, manettes, claviers ou écrans tactiles pour agir sur le jeu et percevoir les conséquences de ses actes sur un environnement virtuel. Le mot « vidéo » dans le jeu vidéo fait traditionnellement référence à un dispositif d'affichage de trame, mais, à la suite de la vulgarisation du terme, il implique désormais tout type de dispositif d'affichage.
+        Les systèmes électroniques utilisés pour jouer à des jeux vidéo, aussi appelés plates-formes, peuvent être aussi bien des ordinateurs de bureau, des appareils spécifiques comme des consoles de salon ou des bornes d'arcade, ou de petits appareils portatifs tels des consoles portables, des ordinateurs portables ou des smartphones. Les jeux vidéo spécialisés tels que les jeux d'arcade, auparavant communs, ont vu leur usage progressivement diminuer. Le jeu vidéo est aujourd'hui considéré comme une industrie et parfois envisagé comme une forme d'art. 
+    `;
+
+    // Nettoyage et comptage des mots
+    const words = text.toLowerCase().replace(/[^\w\s]/g, "").split(/\s+/);
+    const freqMap = {};
+    words.forEach(word => {
+        if(word.length > 2) freqMap[word] = (freqMap[word] || 0) + 1;
+    });
+    const wordArray = Object.entries(freqMap).map(([word, count]) => ({text: word, size: count}));
+
+    // Définir les dimensions du nuage
+    const container = document.getElementById('word-cloud');
+    const width = container.offsetWidth;
+    const height = container.offsetHeight;
+
+    // Créer l'échelle de taille pour les mots
+    const maxCount = Math.max(...wordArray.map(d => d.size));
+    const sizeScale = d3.scaleLinear().domain([0, maxCount]).range([15, 80]);
+
+    wordArray.forEach(d => d.size = sizeScale(d.size));
+
+    // Créer le layout du nuage
+    d3.layout.cloud()
+    .size([width, height])
+    .words(wordArray)
+    .padding(5)
+    .rotate(() => (Math.random() > 0.5 ? 0 : 90))
+    .font("Impact")
+    .fontSize(d => d.size)
+    .on("end", draw)
+    .start();
+
+    // Fonction pour dessiner le nuage
+    function draw(words) {
+    d3.select("#word-cloud").append("svg")
+        .attr("width", width)
+        .attr("height", height)
+        .append("g")
+        .attr("transform", `translate(${width/2},${height/2})`)
+        .selectAll("text")
+        .data(words)
+        .enter().append("text")
+        .style("font-family", "Impact")
+        .style("font-size", d => `${d.size}px`)
+        .style("fill", () => `hsl(${Math.random()*360},70%,40%)`)
+        .attr("text-anchor", "middle")
+        .attr("transform", d => `translate(${d.x},${d.y})rotate(${d.rotate})`)
+        .text(d => d.text);
+    }
+
+
+    // ************** Visualisation interactive d'images **************
+
+    // Données d'exemple (issues de Wikidata)
+    const imageData = [
+        {
+            title: "VVVVVV",
+            year: 2011,
+            platform: "PC / Consoles",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/VVVVVV%20-%20The%20Tomb%20of%20Mad%20Carew.png"
+        },
+        {
+            title: "Assassin's Creed II",
+            year: 2009,
+            platform: "PlayStation / PC",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Assassin%27s_Creed_II_by_Reindertot.jpg"
+        }
+    ];
+
+    // Sélection du conteneur
+    const containerImg = d3.select("#image-vis");
+
+    // Fonction de rendu
+    function renderImages(maxYear) {
+        containerImg.html("");
+
+        imageData
+        .filter(d => d.year <= maxYear)
+        .forEach(d => {
+        const card = containerImg.append("div")
+            .attr("class", "relative group cursor-pointer");
+
+        card.append("img")
+            .attr("src", d.img)
+            .attr("alt", d.title)
+            .attr("class", "rounded-lg shadow-md transition-transform group-hover:scale-105");
+
+        card.append("div")
+            .attr("class", `
+            absolute inset-0 bg-black bg-opacity-70 text-white
+            opacity-0 group-hover:opacity-100 transition
+            flex flex-col justify-center items-center text-center p-2
+            `)
+            .html(`
+            <strong>${d.title}</strong><br>
+            ${d.year}<br>
+            ${d.platform}
+            `);
+        });
+    }
+
+    // Slider interaction
+    const slider = document.getElementById("yearRange");
+    const yearLabel = document.getElementById("yearValue");
+
+    slider.addEventListener("input", () => {
+        yearLabel.textContent = slider.value;
+        renderImages(+slider.value);
+    });
+
+    // Rendu initial
+    renderImages(2020);
+</script>
 
 </body>
 </html>
